@@ -52,3 +52,4 @@ Change `project(goty ...)` in `CMakeLists.txt` and `TITLE` in `src/config.h`.
 
 Configure with `-DNATIVE_CPU=OFF`, and ship a real copy of `assets/`
 next to the program (`build/assets` is only a link).
+# GOTY
