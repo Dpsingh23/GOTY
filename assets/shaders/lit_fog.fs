@@ -9,13 +9,13 @@ in vec4 fragColor;
 out vec4 finalColor;
 
 uniform vec3 cameraPos;
-uniform sampler2D texture0;     // the model's texture (plain white if it has none)
+uniform sampler2D texture0;  // 👉 🖼️ model texture
 uniform vec4 colDiffuse;        // the model's material color
 
 // Flashlight
 uniform vec3 lightPos;
 uniform vec3 lightDir;
-uniform float coneAngle;
+uniform float coneAngle;  // 👉 🔦 beam width
 uniform float lightRange;
 uniform int flashlightOn;
 
@@ -25,15 +25,16 @@ uniform float fogStart;
 uniform float fogEnd;
 
 // Moonlight
-const vec3 moonDir      = normalize(vec3(-0.2, -0.6, -0.7));
+const vec3 moonDir      = normalize(vec3(-0.2, -0.6, -0.7));  // 👉 🌙 moonlight direction
 const vec3 moonColor    = vec3(1.85, 1.9, 1.9);
 const vec3 ambientColor = vec3(1.25);
 
+// 🎨 Colours each pixel: moonlight + flashlight + fog 👇
 void main()
 {
     // Drop see-through texture pixels before doing any lighting work
     vec4 texel = texture(texture0, fragTexCoord);
-    if (texel.a < 0.5) discard;
+    if (texel.a < 0.5) discard;  // 👉 ✂️ cut out see-through pixels
 
     vec3 N = normalize(fragNormal);
     float moonDiff = pow(max(dot(N, -moonDir), 0.0), 0.4);

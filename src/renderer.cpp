@@ -7,6 +7,7 @@
 namespace {
 
 // The six sides of what the camera can see. Anything fully outside isn't drawn.
+// 📺 The area the camera can see 👇
 struct Frustum {
     Vector4 plane[6];
 
@@ -25,6 +26,7 @@ struct Frustum {
         }
     }
 
+    // 👁️ Is this sphere on screen? 👇
     bool sees(Vector3 c, float radius) const
     {
         for (const Vector4 &p : plane)
@@ -33,16 +35,19 @@ struct Frustum {
     }
 };
 
+// 🖼️ Draws every visible object in one group 👇
 void drawList(const World &world, Surface surface, const Frustum &view)
 {
     for (const Entity &e : world.entities(surface)) {
-        if (!view.sees(e.center, e.radius)) continue;
+        if (!view.sees(e.center, e.radius)) continue;  // 👉 🙈 skip what you can't see
         const Model &model = world.model(e.model);
         for (int i = 0; i < model.meshCount; i++)
-            DrawMesh(model.meshes[i], model.materials[model.meshMaterial[i]], e.transform);
+            if (e.mesh < 0 || e.mesh == i)
+                DrawMesh(model.meshes[i], model.materials[model.meshMaterial[i]], e.transform);
     }
 }
 
+// 📨 Sends one value to a shader 👇
 void setOnce(Shader shader, const char *name, const void *value, int type)
 {
     SetShaderValue(shader, GetShaderLocation(shader, name), value, type);
@@ -50,6 +55,7 @@ void setOnce(Shader shader, const char *name, const void *value, int type)
 
 } // namespace
 
+// 📦 Loads shaders and sends fixed settings 👇
 void Renderer::load()
 {
     lit = LoadShader("assets/shaders/lit.vs", "assets/shaders/lit_fog.fs");
@@ -73,18 +79,21 @@ void Renderer::load()
     setOnce(fade, "fogColor", &cfg::FOG_COLOR, SHADER_UNIFORM_VEC3);
 }
 
+// 🧹 Frees shaders 👇
 void Renderer::unload()
 {
     UnloadShader(lit);
     UnloadShader(fade);
 }
 
+// 🎨 Gives a model its shader 👇
 void Renderer::apply(Model &model, Surface surface) const
 {
     for (int i = 0; i < model.materialCount; i++)
         model.materials[i].shader = (surface == Surface::Fade) ? fade : lit;
 }
 
+// 🎬 Draws one frame of the 3D world 👇
 void Renderer::draw(const World &world, const Camera3D &camera, const Flashlight &light) const
 {
     const int lightOn = light.on;
@@ -95,7 +104,7 @@ void Renderer::draw(const World &world, const Camera3D &camera, const Flashlight
     SetShaderValue(fade, fadeCameraPos, &camera.position, SHADER_UNIFORM_VEC3);
 
     BeginMode3D(camera);
-    const Frustum view;
+    const Frustum view;  // 👉 📺 what's visible now
 
     rlEnableBackfaceCulling();
     drawList(world, Surface::Solid, view);

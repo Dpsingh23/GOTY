@@ -15,6 +15,7 @@ out vec3 fragNormal;
 out vec2 fragTexCoord;
 out vec4 fragColor;
 
+// 📐 Places each corner of a model on screen 👇
 void main()
 {
     fragPosition = vec3(matModel * vec4(vertexPosition, 1.0));
